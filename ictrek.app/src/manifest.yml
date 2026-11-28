@@ -72,10 +72,10 @@ oauth2:
 
 # 站点是纯静态产物，镜像只是 nginx；档位只对应不同架构的 nginx 基础镜像，
 # 与 GPU / 编解码能力无关（渲染在浏览器里由 WebGPU / WebGL2 决定）。
-require-profiles: [amd, arm]
+require-profiles: [amd-cpu, arm-cpu]
 
 profiles:
-  - name: amd
+  - name: amd-cpu
     title:
       zh-CN: AMD64
       en: AMD64
@@ -84,8 +84,8 @@ profiles:
       en: x86_64 hosts. The site itself is architecture-independent; only the nginx base image differs.
     caps:
       arch: amd64
-    conflicts: [arm]
-  - name: arm
+    conflicts: [arm-cpu]
+  - name: arm-cpu
     title:
       zh-CN: ARM64
       en: ARM64
@@ -94,4 +94,4 @@ profiles:
       en: ARM64 hosts. The site itself is architecture-independent; only the nginx base image differs.
     caps:
       arch: arm64
-    conflicts: [amd]
+    conflicts: [amd-cpu]

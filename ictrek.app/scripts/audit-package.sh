@@ -103,10 +103,10 @@ with tarfile.open(tarball, "r:gz") as tar:
             bad("manifest.frontend must be enabled with basePath /app/" + app_id)
 
         profiles = {p.get("name") for p in manifest.get("profiles") or []}
-        if profiles != {"amd", "arm"}:
-            bad("manifest.profiles must be exactly amd and arm, found " + repr(sorted(profiles)))
-        if manifest.get("require-profiles") != ["amd", "arm"]:
-            bad("manifest.require-profiles must be [amd, arm]: an install that picks no profile starts no service")
+        if profiles != {"amd-cpu", "arm-cpu"}:
+            bad("manifest.profiles must be exactly amd-cpu and arm-cpu, found " + repr(sorted(profiles)))
+        if manifest.get("require-profiles") != ["amd-cpu", "arm-cpu"]:
+            bad("manifest.require-profiles must be [amd-cpu, arm-cpu]: an install that picks no profile starts no service")
 
         oauth = (manifest.get("oauth2") or {}).get("client") or {}
         if oauth.get("id") != app_id:

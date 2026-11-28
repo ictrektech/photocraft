@@ -47,13 +47,13 @@ x-photocraft-web: &photocraft-web
 services:
   photocraft-web-amd:
     <<: *photocraft-web
-    profiles: ["amd"]
+    profiles: ["amd-cpu"]
     image: ${PHOTOCRAFT_WEB_AMD_IMAGE}
     pull_policy: always
 
   photocraft-web-arm:
     <<: *photocraft-web
-    profiles: ["arm"]
+    profiles: ["arm-cpu"]
     image: ${PHOTOCRAFT_WEB_ARM_IMAGE}
     pull_policy: always
 

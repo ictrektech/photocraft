@@ -1,5 +1,7 @@
 # PhotoCraft
 
+During upgrades, keep app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when using the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
+
 In VOS, open **Application Management → App Drawer → PhotoCraft → API documentation**.
 
 PhotoCraft is an open-source, Photoshop-comparable native image editor: one Rust engine with
