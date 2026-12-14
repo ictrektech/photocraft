@@ -1,5 +1,13 @@
 # PhotoCraft
 
+## Offline startup
+
+Once installation has completed and the image is present locally, booting or restarting the app offline reuses that image, and the platform stops contacting the external registry.
+
+Whether the app starts is still decided by the platform's external-resource readiness gate: the container starts only after the platform has created the `/var/run/vos/apps/com.ictrek.photocraft` runtime directory. The app package does not create that directory itself and does not disable the gate, so data is not written to the system disk before the storage volume is mounted.
+
+This startup behavior does not change application paths, authentication, requests, or responses.
+
 During upgrades, keep app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when using the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
 
 In VOS, open **Application Management → App Drawer → PhotoCraft → API documentation**.

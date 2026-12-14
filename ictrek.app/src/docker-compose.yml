@@ -49,13 +49,13 @@ services:
     <<: *photocraft-web
     profiles: ["amd-cpu"]
     image: ${PHOTOCRAFT_WEB_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   photocraft-web-arm:
     <<: *photocraft-web
     profiles: ["arm-cpu"]
     image: ${PHOTOCRAFT_WEB_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
 networks:
   vos_default:
