@@ -156,69 +156,19 @@ jobs:
           ' "$(basename "${package}")"
 
   appstore:
-    name: VOS App Store
     needs: release
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    environment: vos-appstore
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.release.outputs.version }}
     steps:
-      - name: Download the published GitHub package
-        run: |
-          set -euo pipefail
-          gh release download "v${VERSION}" --repo "$GITHUB_REPOSITORY" \
-            --pattern "photocraft_${VERSION}_pull.tar" --dir ictrek.app/dist
-
-      - name: Upload to the VOS App Store (tag runs only)
-        if: github.ref_type == 'tag'
-        env:
-          APPSTORE_IP: ${{ secrets.APPSTORE_IP }}
-          APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
-          APPSTORE_HOST_KEY: ${{ secrets.APPSTORE_HOST_KEY }}
-        run: |
-          set -euo pipefail
-          if [[ -z "${APPSTORE_IP:-}" || -z "${APPSTORE_TOKEN:-}" ]]; then
-            echo "::error::APPSTORE_IP/APPSTORE_TOKEN are not configured; GitHub Release is already published"
-            exit 1
-          fi
-          version="${VERSION}"
-          package="ictrek.app/dist/photocraft_${version}_pull.tar"
-          mkdir -p "$HOME/.ssh"
-          chmod 700 "$HOME/.ssh"
-          # Pin the store's host key from a secret when it is set; otherwise fall back to keyscan,
-          # which is what the sibling apps do (so an unconfigured repo can still release). The
-          # tunnel only ever reaches this one host, so pinning removes the MITM window.
-          if [[ -n "${APPSTORE_HOST_KEY:-}" ]]; then
-            printf '%s\n' "${APPSTORE_HOST_KEY}" > "$HOME/.ssh/known_hosts"
-          else
-            echo "::warning::APPSTORE_HOST_KEY is not set; trusting a freshly scanned key"
-            ssh-keyscan -T 10 -H -p 32222 "${APPSTORE_IP}" >> "$HOME/.ssh/known_hosts" 2>/dev/null
-          fi
-          askpass="$RUNNER_TEMP/vos-appstore-askpass.sh"
-          printf '#!/bin/sh\nprintf "%%s\\n" "$APPSTORE_TOKEN"\n' > "$askpass"
-          chmod 700 "$askpass"
-          export SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0
-          socket="$RUNNER_TEMP/vos-appstore.sock"
-          trap 'ssh -S "$socket" -O exit -p 32222 tunneluser@"${APPSTORE_IP}" >/dev/null 2>&1 || true' EXIT
-          ssh -M -S "$socket" -f -N -L 18899:127.0.0.1:18090 -p 32222 \
-            -o BatchMode=no -o ExitOnForwardFailure=yes -o ConnectTimeout=10 -o ConnectionAttempts=1 \
-            -o PreferredAuthentications=password -o PubkeyAuthentication=no \
-            tunneluser@"${APPSTORE_IP}" </dev/null
-          ready=false
-          for _ in $(seq 1 30); do
-            if curl --connect-timeout 3 --max-time 5 -fsS "http://127.0.0.1:18899/api/health" >/dev/null; then ready=true; break; fi
-            sleep 1
-          done
-          [[ "${ready}" == true ]] || { echo "::error::the App Store tunnel never became ready"; exit 1; }
-          curl -fsS -F "package=@${package}" -F "force=true" -F "channel=stable" \
-            "http://127.0.0.1:18899/api/appstore/apps" | tee /tmp/appstore.json
-          python3 - <<'PY'
-          import json
-          data = json.load(open("/tmp/appstore.json"))
-          if data.get("code") not in (0, None):
-              raise SystemExit("the App Store refused the package: " + str(data))
-          print("uploaded")
-          PY
+      - name: Verify and publish the GitHub package to apps-prod
+        uses: ictrektech/V-Scheduler/.github/actions/publish-vos@46f05dea5388406be604d2262d23546bf79807d1
+        with:
+          app-id: com.ictrek.photocraft
+          version: ${{ needs.release.outputs.version }}
+          store-url: ${{ secrets.VOS_APPSTORE_URL }}
+          username: ${{ secrets.VOS_CONSOLE_USERNAME }}
+          password: ${{ secrets.VOS_CONSOLE_PASSWORD }}

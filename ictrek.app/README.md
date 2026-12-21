@@ -71,3 +71,9 @@ PSD / PCraft 工程保存到本机或 VOS。异步保存失败会明确报错并
 VOS 侧栏 API 文档覆盖授权目录读写、VOS Bearer、相册会话、MCP会话/字段、任务取消及桌面协议差别。[中文](docs/api-reference.zh.md)、[English](docs/api-reference.en.md)。全部25项MCP工具输入随文档提供，实时 tools/list 仍为当前会话依据。文档是静态HTML，未增加JavaScript或其他运行时；随下次应用发版交付，本轮不发布镜像。
 
 The sidebar API guide covers authorized files, VOS Bearer, Album sessions, MCP fields/sessions, cancellation and desktop-protocol differences. All25 native tool schemas are included; live tools/list remains authoritative. This is static HTML with no added JavaScript/runtime and ships in the next app release. No image is published in this task.
+
+## 通过 Console 发布到应用商店
+
+GitHub Release 完成后，独立的 `appstore` 任务在受限环境 `vos-appstore` 中调用 V-Scheduler 的共享发布工具。在环境中配置直连地址 `VOS_APPSTORE_URL`（只含协议、主机和端口）、`VOS_CONSOLE_USERNAME` 和 `VOS_CONSOLE_PASSWORD`。只允许可信发布分支和本应用的触发标签使用该环境。
+
+任务核对 GitHub 安装包摘要和清单中的 `com.ictrek.photocraft`，通过 OIDC 发布到 `apps-prod` 的 `stable` 渠道，回查版本并比对下载内容。若仅商店步骤失败，先检查该版本是否已入库。确认未入库后只重跑失败任务，不覆盖已有版本。
