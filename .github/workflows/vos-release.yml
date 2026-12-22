@@ -162,13 +162,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
     steps:
-      - name: Verify and publish the GitHub package to apps-prod
-        uses: ictrektech/V-Scheduler/.github/actions/publish-vos@46f05dea5388406be604d2262d23546bf79807d1
+      - name: Request central VOS publication
+        uses: ictrektech/V-Scheduler/.github/actions/request-vos@5cb416b2d000f2af687a999d03a5f7c2411360d5
         with:
           app-id: com.ictrek.photocraft
           version: ${{ needs.release.outputs.version }}
-          store-url: ${{ secrets.VOS_APPSTORE_URL }}
-          username: ${{ secrets.VOS_CONSOLE_USERNAME }}
-          password: ${{ secrets.VOS_CONSOLE_PASSWORD }}
