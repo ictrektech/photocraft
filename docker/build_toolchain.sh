@@ -1,4 +1,16 @@
 #!/usr/bin/env bash
+# VAI build notification (managed by vai/apps/tools/build-notify)
+if [[ "${BASH_SOURCE[0]}" == "$0" && -z "${GITHUB_ACTIONS:-}${VAI_BUILD_ACTIVE:-}" ]]; then
+  _vai_notify="$(dirname "${BASH_SOURCE[0]}")/../.github/vai_notify.py"
+  case " $* " in
+    *" --help "*|*" -h "*|*" --list "*|*" --dry-run "*|*" --no-feishu "*) ;;
+    *) if [[ -f "$_vai_notify" ]] && command -v python3 >/dev/null; then
+         exec python3 -I "$_vai_notify" "$BASH" "$0" "$@"
+       fi ;;
+  esac
+  unset _vai_notify
+fi
+# End VAI build notification
 # Build and publish the VOS web-build toolchain base image (docker/Dockerfile.toolchain).
 #
 # The application image (docker/Dockerfile.vos) starts FROM this image, so the ~400-crate
