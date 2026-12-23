@@ -463,3 +463,9 @@ the destination chooser also offers **Export image to AI Album**. The same user 
 the encoded result, checks the returned asset through the album API, and only then confirms success.
 Original album images are preserved. Layered PSD/PCraft projects stay on this computer or VOS.
 Failed asynchronous saves report the failure and restore the document's unsaved state so it can be retried.
+
+### VAI build notifications
+
+GitHub Actions reports completed builds to the VAI Feishu group using repository secrets `FEISHU_APP_ID`, `FEISHU_APP_SECRET` and `VAI_FEISHU_CHAT_ID`. Failures include job and step details when available, plus a link to the run. VOS store publication is reported separately by vos-publisher.
+
+For image builds, sync `.github/vai_notify.py` with the source and install Python 3. The build host uses `~/.feishu.json` and resolves the unique VAI group unless `VAI_FEISHU_CHAT_ID` is set. Notification failures preserve the build exit code. Covered scripts: `docker/build_image.sh`.
