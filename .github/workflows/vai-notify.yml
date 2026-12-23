@@ -1,13 +1,17 @@
 name: VAI build notification
 on:
-  workflow_dispatch:
   workflow_run:
-    workflows: ["VOS CI", "VOS release"]
+    workflows: ["VOS release"]
     types: [completed]
 permissions: {}
 jobs:
   notify:
-    if: github.repository_owner == 'ictrektech' && (github.event_name == 'workflow_run' || github.ref_name == github.event.repository.default_branch)
+    if: >-
+      github.repository_owner == 'ictrektech' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.run_attempt == 1 &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      contains(fromJSON('["success","failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -113,14 +113,38 @@ def failures(repo, run, attempt):
     return (details + cancelled)[:8]
 
 
+# UTC activation boundary. A re-run retains the original run creation time.
+ENABLED_AFTER = '2026-12-23T14:29:04Z'
+
+
+def eligible(run, repo):
+    if not run or repo != 'ictrektech/' + APP:
+        return False
+    path = run.get('path', '').split('@')[0]
+    return (path in {
+        '.github/workflows/vos-release.yml', '.github/workflows/release.yml',
+        '.github/workflows/ictrek-release.yaml', '.github/workflows/vivipi.yml',
+        '.github/workflows/prepare-paired-release.yml', '.github/workflows/vivichamber-desktop.yml',
+        '.github/workflows/vos-desktop.yml',
+    } and run.get('created_at', '') > ENABLED_AFTER
+        and run.get('run_attempt') == 1
+        and run.get('event') in ('push', 'workflow_dispatch')
+        and run.get('conclusion') in ('success', 'failure', 'timed_out', 'startup_failure')
+        and (run.get('head_repository') or {}).get('full_name') == repo)
+
+
 def actions():
     repo = ENV['GITHUB_REPOSITORY']
     event = json.loads(Path(ENV['GITHUB_EVENT_PATH']).read_text())
     run = event.get('workflow_run')
     if run:
+        if not eligible(run, repo):
+            return
         number, attempt = int(run['id']), int(run['run_attempt'])
         status, ref, title = run['conclusion'], run['head_branch'], run['name']
     else:
+        if APP != 'ComfyUI' or repo != 'ictrektech/ComfyUI' or ENV.get('GITHUB_RUN_ATTEMPT') != '1':
+            return
         number, attempt = int(ENV['GITHUB_RUN_ID']), int(ENV['GITHUB_RUN_ATTEMPT'])
         status, ref, title = ENV['BUILD_RESULT'], ENV['GITHUB_REF_NAME'], ENV['GITHUB_WORKFLOW']
     result = {'success': '成功', 'cancelled': '已取消', 'failure': '失败', 'timed_out': '超时',
