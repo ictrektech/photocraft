@@ -65,6 +65,9 @@ def label(value):
 # Only emit known classifications and numeric codes. Never relay raw build output.
 def diagnostic(line):
     for pattern, text in (
+        ('runner.*(lost|disconnect|offline|not available|unavailable)|lost communication.*runner', '执行器离线或失联'),
+        ('runner.*(pick up|waiting|queued|assigned|requested|matching|label)', '执行器调度异常'),
+        ('runner.*(failed|error|cannot|could not|not found)', '执行器异常'),
         ('no space left', '磁盘空间不足'), ('out of memory|oomkilled', '内存不足'),
         ('permission denied|forbidden|unauthorized', '权限或认证失败'),
         ('timed? ?out|deadline exceeded', '操作超时'), ('connection refused', '连接被拒绝'),
@@ -82,13 +85,16 @@ def diagnostic(line):
 def failures(repo, run, attempt):
     def github(path):
         return request('https://api.github.com/repos/' + repo + path, ENV['GH_TOKEN'])
-    details = []
+    details, cancelled = [], []
     for page in range(1, 11):
         jobs = github(f'/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100&page={page}')['jobs']
         for job in jobs:
-            if job['conclusion'] not in ('failure', 'timed_out', 'action_required', 'startup_failure'):
+            if job['conclusion'] not in ('failure', 'timed_out', 'action_required', 'startup_failure', 'cancelled'):
                 continue
-            steps = [label(s['name']) for s in job.get('steps', []) if s['conclusion'] == 'failure']
+            steps = [label(s['name']) for s in job.get('steps', []) if s['conclusion'] in ('failure', 'cancelled')]
+            bucket = cancelled if job['conclusion'] == 'cancelled' else details
+            if len(bucket) >= 8:
+                continue
             notes = []
             try:
                 annotations = github('/check-runs/%d/annotations?per_page=100' % job['id'])
@@ -99,12 +105,12 @@ def failures(repo, run, attempt):
                             notes.append(reason)
             except Exception:
                 pass
-            details.append(' → '.join([label(job['name'])] + steps[:3] + (notes[:3] or [job['conclusion']])))
+            bucket.append(' → '.join([label(job['name'])] + steps[:3] + [job['conclusion']] + notes[:3]))
             if len(details) == 8:
                 return details
         if len(jobs) < 100:
             break
-    return details
+    return (details + cancelled)[:8]
 
 
 def actions():
