@@ -160,12 +160,13 @@ jobs:
     if: github.ref_type == 'tag' && github.event_name == 'push'
     environment: vos-appstore
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
       - name: Request central VOS publication
-        uses: ictrektech/V-Scheduler/.github/actions/request-vos@5cb416b2d000f2af687a999d03a5f7c2411360d5
+        uses: ictrektech/V-Scheduler/.github/actions/request-vos@62133121320bc05c9b04842dad76c9c96a9b8a86
         with:
+          dispatch-token: ${{ secrets.VOS_DISPATCH_TOKEN }}
           app-id: com.ictrek.photocraft
           version: ${{ needs.release.outputs.version }}
