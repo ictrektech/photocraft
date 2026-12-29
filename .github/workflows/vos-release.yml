@@ -165,7 +165,7 @@ jobs:
       contents: write
     steps:
       - name: Request central VOS publication
-        uses: ictrektech/V-Scheduler/.github/actions/request-vos@62133121320bc05c9b04842dad76c9c96a9b8a86
+        uses: ictrektech/vos-actions/.github/actions/request-vos@19e192ffaeeb5043b6b1b70e793552d4966d90bd
         with:
           dispatch-token: ${{ secrets.VOS_DISPATCH_TOKEN }}
           app-id: com.ictrek.photocraft
