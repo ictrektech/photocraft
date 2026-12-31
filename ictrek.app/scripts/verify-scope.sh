@@ -27,6 +27,7 @@ WHITELIST=(
   "scripts/vos-fonts.sh"
   "Makefile"
   ".github/workflows/"
+  ".github/vai_notify.py"
   "docs/vos-integration.md"
   "apps/photocraft-web/Trunk.vos-dev.toml"
   "ATTRIBUTION.md"
