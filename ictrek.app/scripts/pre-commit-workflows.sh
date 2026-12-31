@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fail when a workflow other than the fork's own two is present.
+# Fail when a workflow other than the fork's own is present.
 #
 # Upstream's workflows ride in with every sync rebase. The prune commit at the head of the VOS
 # series deletes them, so one showing up here means the rebase brought it back. A missing or empty
@@ -11,7 +11,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git -C "${HERE}" rev-parse --show-toplevel)"
 WORKFLOWS="${REPO_ROOT}/.github/workflows"
 
-keep='vos-release\.yml|vos-ci\.yml'
+keep='vos-release\.yml|vos-ci\.yml|vai-notify\.yml'
 
 if [[ ! -d "${WORKFLOWS}" ]]; then
   echo "[workflows] ${WORKFLOWS} is missing; the fork's CI cannot run" >&2
